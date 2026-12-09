@@ -1,0 +1,20 @@
+version: "2"
+linters:
+  enable:
+    - gosec
+    - misspell
+    - revive
+    - unconvert
+  settings:
+    gosec:
+      excludes:
+        - G104 # unchecked errors are covered by errcheck
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters: [gosec, errcheck, revive]
+formatters:
+  enable:
+    - gofmt

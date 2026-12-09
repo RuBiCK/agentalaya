@@ -101,7 +101,7 @@ func (f *form) insert(s string) {
 
 func (f *form) move(delta int) {
 	f.field = (f.field + delta + fieldCount) % fieldCount
-	if f.field == fieldWorktreeName && !(f.worktree && f.git.IsRepo) {
+	if f.field == fieldWorktreeName && (!f.worktree || !f.git.IsRepo) {
 		f.field = (f.field + delta + fieldCount) % fieldCount
 	}
 }

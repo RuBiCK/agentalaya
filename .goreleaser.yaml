@@ -1,0 +1,17 @@
+version: 2
+project_name: agentalaya
+builds:
+  - main: ./cmd/agentalaya
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+archives:
+  - files: [LICENSE, README.md]
+checksum:
+  name_template: checksums.txt
+changelog:
+  use: github
+  filters:
+    exclude: ["^docs:", "^test:", "^ci:"]
