@@ -210,13 +210,15 @@ func (m Model) previewView(height int) []string {
 	title := "preview"
 	if ok {
 		title = s.Title()
-		info := []string{s.CWD}
+		// Branch first: a long path must not push it off the screen.
+		var info []string
 		if s.Branch != "" {
 			info = append(info, "⎇ "+s.Branch)
 		}
 		if s.IsWorktree {
 			info = append(info, "worktree "+s.WorktreeName)
 		}
+		info = append(info, s.CWD)
 		title += "  " + session.Clean(strings.Join(info, "  "))
 	}
 	rule := "── " + ansi.Truncate(title, max(0, m.width-6), "…") + " "
@@ -349,6 +351,10 @@ func (m Model) footerView() string {
 		return "/" + m.filter + "█"
 	case modeCommand:
 		return ":" + m.command + "█"
+	case modeForm, modeHelp, modeColumns:
+		if m.flash == "" {
+			return "" // these screens show their own keys
+		}
 	case modeConfirm:
 		return styleErr.Render(fmt.Sprintf("Stop background session %q? [y/N]", m.confirm.Title()))
 	}

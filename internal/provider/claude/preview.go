@@ -38,7 +38,7 @@ func tailMessages(path string, n int, tailBytes int64) ([]session.Message, error
 	lastID := ""
 	for _, raw := range lines {
 		var l line
-		if json.Unmarshal(raw, &l) != nil || l.Message == nil || l.IsSidechain || l.IsMeta {
+		if json.Unmarshal(raw, &l) != nil || l.Message == nil || l.IsSidechain || l.IsMeta || l.IsCompact {
 			continue
 		}
 		if l.Type != "user" && l.Type != "assistant" {

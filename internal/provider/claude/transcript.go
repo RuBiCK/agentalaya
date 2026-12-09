@@ -28,6 +28,7 @@ type line struct {
 	GitBranch   string `json:"gitBranch"`
 	IsSidechain bool   `json:"isSidechain"`
 	IsMeta      bool   `json:"isMeta"`
+	IsCompact   bool   `json:"isCompactSummary"` // written by Claude, not typed
 	RequestID   string `json:"requestId"`
 	AITitle     string `json:"aiTitle"`
 	LastPrompt  string `json:"lastPrompt"`
@@ -99,7 +100,7 @@ func (s *summary) add(raw []byte) {
 	case "last-prompt":
 		s.LastPrompt = l.LastPrompt
 	case "user":
-		if l.Message == nil || l.IsSidechain || l.IsMeta {
+		if l.Message == nil || l.IsSidechain || l.IsMeta || l.IsCompact {
 			return
 		}
 		text := textOf(l.Message.Content)

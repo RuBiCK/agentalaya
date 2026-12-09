@@ -42,7 +42,7 @@ func number(id, header, help string, width int, f func(session.Session) int64, f
 }
 
 func since(id, header, help string, f func(session.Session) time.Time) Column {
-	return Column{ID: id, Header: header, Help: help, Width: 8, Right: true,
+	return Column{ID: id, Header: header, Help: help, Width: 6, Right: true,
 		Value: func(s session.Session, now time.Time) string {
 			t := f(s)
 			if t.IsZero() {
@@ -103,13 +103,13 @@ var all = []Column{
 		Compare: func(a, b session.Session) int {
 			return cmp.Or(cmp.Compare(a.Status, b.Status), b.LastActivity.Compare(a.LastActivity))
 		}},
-	text("project", "PROJECT", "git repository (or directory) name", 16, 0, func(s session.Session) string { return s.Project }),
-	text("branch", "BRANCH", "checked out git branch", 18, 0, func(s session.Session) string { return s.Branch }),
+	text("project", "PROJECT", "git repository (or directory) name", 15, 0, func(s session.Session) string { return s.Project }),
+	text("branch", "BRANCH", "checked out git branch", 14, 0, func(s session.Session) string { return s.Branch }),
 	text("worktree", "WORKTREE", "linked git worktree, if any", 14, 0, func(s session.Session) string { return s.WorktreeName }),
-	text("title", "TITLE", "what the session is about", 24, 3, session.Session.Title),
+	text("title", "TITLE", "what the session is about", 22, 3, session.Session.Title),
 	text("name", "NAME", "session name", 20, 0, func(s session.Session) string { return s.Name }),
-	text("last_prompt", "LAST PROMPT", "the last thing you asked", 20, 2, func(s session.Session) string { return s.LastPrompt }),
-	text("model", "MODEL", "model of the latest reply", 12, 0, func(s session.Session) string { return shortModel(s.Model) }),
+	text("last_prompt", "LAST PROMPT", "the last thing you asked", 16, 2, func(s session.Session) string { return s.LastPrompt }),
+	text("model", "MODEL", "model of the latest reply", 10, 0, func(s session.Session) string { return shortModel(s.Model) }),
 	number("tokens_in", "IN", "input tokens", 7, func(s session.Session) int64 { return s.Usage.In }, Tokens),
 	number("tokens_out", "OUT", "output tokens", 7, func(s session.Session) int64 { return s.Usage.Out }, Tokens),
 	number("cache_read", "CACHE R", "cache read tokens", 8, func(s session.Session) int64 { return s.Usage.CacheRead }, Tokens),
