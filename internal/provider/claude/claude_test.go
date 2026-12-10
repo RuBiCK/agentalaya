@@ -258,3 +258,12 @@ func TestArgv(t *testing.T) {
 		t.Error("sessions without a process cannot be stopped")
 	}
 }
+
+func TestStopRefusesAReusedPID(t *testing.T) {
+	p := New(Options{Root: t.TempDir()})
+	p.isClaude = func(context.Context, int) bool { return false }
+	err := p.Stop(context.Background(), session.Session{Kind: session.KindInteractive, PID: 4242})
+	if err == nil || !strings.Contains(err.Error(), "no longer a Claude session") {
+		t.Errorf("err = %v", err)
+	}
+}

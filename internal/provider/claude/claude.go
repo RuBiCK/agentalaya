@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -32,6 +33,8 @@ type Provider struct {
 	opts  Options
 	cache *cache
 	alive func(int) bool
+	// isClaude reports whether pid is still a Claude process, so a reused pid is never signalled.
+	isClaude func(ctx context.Context, pid int) bool
 }
 
 var _ session.Provider = (*Provider)(nil)
@@ -56,7 +59,7 @@ func New(o Options) *Provider {
 	if o.TailBytes <= 0 {
 		o.TailBytes = 512 * 1024
 	}
-	return &Provider{opts: o, cache: newCache(), alive: processAlive}
+	return &Provider{opts: o, cache: newCache(), alive: processAlive, isClaude: looksLikeClaude}
 }
 
 // Name implements session.Provider.
@@ -236,6 +239,9 @@ func (p *Provider) Stop(ctx context.Context, s session.Session) error {
 		return errors.New("only running sessions can be stopped")
 	}
 	if s.Kind == session.KindInteractive {
+		if !p.isClaude(ctx, s.PID) {
+			return errors.New("process " + strconv.Itoa(s.PID) + " is no longer a Claude session; refresh and try again")
+		}
 		proc, err := os.FindProcess(s.PID)
 		if err != nil {
 			return err
@@ -244,4 +250,10 @@ func (p *Provider) Stop(ctx context.Context, s session.Session) error {
 	}
 	_, err := p.run(ctx, "stop", s.ShortID)
 	return err
+}
+
+// looksLikeClaude checks the command line of pid for "claude".
+func looksLikeClaude(ctx context.Context, pid int) bool {
+	out, err := exec.CommandContext(ctx, "ps", "-o", "command=", "-p", strconv.Itoa(pid)).Output() // #nosec G204
+	return err == nil && strings.Contains(strings.ToLower(string(out)), "claude")
 }

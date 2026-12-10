@@ -356,7 +356,11 @@ func (m Model) footerView() string {
 			return "" // these screens show their own keys
 		}
 	case modeConfirm:
-		return styleErr.Render(fmt.Sprintf("Stop session %q? [y/N]", m.confirm.Title()))
+		warn := ""
+		if m.confirm.Kind == session.KindInteractive && m.confirm.Status == session.StatusBusy {
+			warn = " It is working right now; its current step will be cut off."
+		}
+		return styleErr.Render(fmt.Sprintf("Stop session %q?%s [y/N]", m.confirm.Title(), warn))
 	}
 	if m.flash != "" {
 		if m.flashIsErr {
