@@ -30,7 +30,7 @@ func (*fakeProvider) AttachArgv(s session.Session) ([]string, bool) {
 	return []string{"agent", "attach", s.ShortID}, s.Kind == session.KindBackground
 }
 func (*fakeProvider) NewArgv(session.NewOpts) []string { return []string{"agent"} }
-func (*fakeProvider) CanStop(s session.Session) bool   { return s.Kind == session.KindBackground }
+func (*fakeProvider) CanStop(s session.Session) bool   { return s.Kind != session.KindHistory }
 func (f *fakeProvider) Stop(_ context.Context, s session.Session) error {
 	f.stopped = append(f.stopped, s.ID)
 	return nil
@@ -229,9 +229,21 @@ func TestStopNeedsConfirmation(t *testing.T) {
 	if len(h.p.stopped) != 1 || h.p.stopped[0] != "b" {
 		t.Errorf("stopped %v", h.p.stopped)
 	}
-	h.press("j", "x")
+	h.press("G", "x")
 	if h.m.mode == modeConfirm {
-		t.Error("interactive sessions must not be stoppable")
+		t.Error("past sessions must not be stoppable")
+	}
+}
+
+func TestStopClosesAnInteractiveSession(t *testing.T) {
+	h := setup(t)
+	h.press("j", "x")
+	if h.m.mode != modeConfirm {
+		t.Fatal("x must ask first")
+	}
+	h.press("y")()
+	if len(h.p.stopped) != 1 || h.p.stopped[0] != "a" {
+		t.Errorf("stopped %v", h.p.stopped)
 	}
 }
 

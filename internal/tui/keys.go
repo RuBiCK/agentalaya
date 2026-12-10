@@ -24,7 +24,7 @@ func defaultBindings() []binding {
 		{"enter", []string{"enter", "l"}, "go into the session"},
 		{"open_tab", []string{"o"}, "open the session in a new tab"},
 		{"new", []string{"n"}, "new session (with or without worktree)"},
-		{"stop", []string{"x", "ctrl+k"}, "stop a background session"},
+		{"stop", []string{"x", "ctrl+k"}, "stop (close) a running session"},
 		{"filter", []string{"/"}, "filter (p:project b:branch s:status)"},
 		{"back", []string{"esc", "h"}, "clear filter / go back"},
 		{"sort", []string{"s"}, "sort by next column"},

@@ -121,7 +121,7 @@ Press `?` inside the app to see them.
 | `/` | filter | `filter` |
 | `esc`, `h` | clear filter, go back | `back` |
 | `n` | new session | `new` |
-| `x`, `ctrl+k` | stop a background session (asks first) | `stop` |
+| `x`, `ctrl+k` | stop a running session, background or interactive (asks first) | `stop` |
 | `P` | projects view | `projects` |
 | `a` | show past sessions | `history` |
 | `s` / `S` | sort by next column / reverse | `sort`, `reverse` |

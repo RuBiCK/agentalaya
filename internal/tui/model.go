@@ -392,7 +392,7 @@ func (m Model) handleAction(action string) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		if p := m.collector.Provider(s.Provider); p == nil || !p.CanStop(s) {
-			m.setFlash("only running background sessions can be stopped; close interactive ones in their tab", true)
+			m.setFlash("this session is not running, so there is nothing to stop", true)
 			return m, nil
 		}
 		m.confirm, m.mode = s, modeConfirm

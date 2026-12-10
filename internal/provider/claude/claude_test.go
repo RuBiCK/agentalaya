@@ -251,7 +251,19 @@ func TestArgv(t *testing.T) {
 	if got := strings.Join(p.ResumeArgv(bg), " "); got != "claude --resume full" {
 		t.Errorf("resume: %s", got)
 	}
-	if p.CanStop(session.Session{Kind: session.KindInteractive}) || !p.CanStop(bg) {
-		t.Error("only background sessions can be stopped")
+	if !p.CanStop(session.Session{Kind: session.KindInteractive, PID: 4242}) || !p.CanStop(bg) {
+		t.Error("running background and interactive sessions can be stopped")
+	}
+	if p.CanStop(session.Session{Kind: session.KindInteractive}) || p.CanStop(session.Session{Kind: session.KindHistory, PID: 4242}) {
+		t.Error("sessions without a process cannot be stopped")
+	}
+}
+
+func TestStopRefusesAReusedPID(t *testing.T) {
+	p := New(Options{Root: t.TempDir()})
+	p.isClaude = func(context.Context, int) bool { return false }
+	err := p.Stop(context.Background(), session.Session{Kind: session.KindInteractive, PID: 4242})
+	if err == nil || !strings.Contains(err.Error(), "no longer a Claude session") {
+		t.Errorf("err = %v", err)
 	}
 }
