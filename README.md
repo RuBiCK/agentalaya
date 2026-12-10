@@ -121,6 +121,7 @@ Press `?` inside the app to see them.
 | `/` | filter | `filter` |
 | `esc`, `h` | clear filter, go back | `back` |
 | `n` | new session | `new` |
+| `d` | hide a finished or past session from the list; `:unhide` brings them back (stored in `hidden.txt` next to the config; Claude's data is not touched) | `hide` |
 | `x`, `ctrl+k` | stop a running session, background or interactive (asks first) | `stop` |
 | `P` | projects view | `projects` |
 | `a` | show past sessions | `history` |

@@ -323,3 +323,26 @@ func TestKeyOverrides(t *testing.T) {
 		t.Error("conflicting overrides must fail")
 	}
 }
+
+func TestHideRemovesPastSessionsOnly(t *testing.T) {
+	h := setup(t)
+	n := len(h.m.rows)
+	h.press("d") // first row is the blocked background session: still running
+	if len(h.m.rows) != n || !h.m.flashIsErr {
+		t.Fatal("running sessions must not be hidden")
+	}
+	h.press("G", "d")
+	if len(h.m.rows) != n-1 {
+		t.Fatalf("rows = %d, want %d", len(h.m.rows), n-1)
+	}
+	for _, r := range h.m.rows {
+		if r.ID == "c" {
+			t.Error("hidden session still listed")
+		}
+	}
+	next, _ := h.m.runCommand("unhide")
+	h.m = next.(Model)
+	if len(h.m.rows) != n {
+		t.Errorf("unhide: rows = %d, want %d", len(h.m.rows), n)
+	}
+}

@@ -3,6 +3,7 @@ package tui
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"runtime"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/RuBiCK/agentalaya/internal/app"
 	"github.com/RuBiCK/agentalaya/internal/config"
+	"github.com/RuBiCK/agentalaya/internal/hidden"
 	"github.com/RuBiCK/agentalaya/internal/session"
 	"github.com/RuBiCK/agentalaya/internal/terminal"
 )
@@ -96,6 +98,7 @@ type Model struct {
 	preview       []session.Message
 	previewScroll int
 
+	hidden  *hidden.Set
 	picker  picker
 	confirm session.Session
 	form    form
@@ -115,8 +118,13 @@ func New(o Options) (Model, error) {
 	if o.Now == nil {
 		o.Now = time.Now
 	}
+	hid, err := hidden.Load(hidden.PathFor(o.ConfigPath))
+	if err != nil {
+		hid, _ = hidden.Load(os.DevNull) // unreadable file: start empty, never block startup
+	}
 	return Model{
-		cfg: o.Config, cfgPath: o.ConfigPath, collector: o.Collector, term: o.Terminal,
+		hidden: hid,
+		cfg:    o.Config, cfgPath: o.ConfigPath, collector: o.Collector, term: o.Terminal,
 		keys: km, now: o.Now, width: 100, height: 30,
 		sortBy: o.Config.Sort.By, reverse: o.Config.Sort.Reverse,
 		showPreview: o.Config.Preview.Enabled, loading: true,
@@ -181,7 +189,8 @@ func (m Model) current() (session.Session, bool) {
 
 // rebuild re-filters the table, keeping the cursor on the same session.
 func (m *Model) rebuild() {
-	m.rows = arrange(m.all, m.filter, m.sortBy, m.reverse)
+	visible := slices.DeleteFunc(slices.Clone(m.all), func(s session.Session) bool { return m.hidden.Has(s.ID) })
+	m.rows = arrange(visible, m.filter, m.sortBy, m.reverse)
 	if i := slices.IndexFunc(m.rows, func(s session.Session) bool { return s.ID == m.selected }); i >= 0 {
 		m.cursor = i
 	}
@@ -397,6 +406,21 @@ func (m Model) handleAction(action string) (tea.Model, tea.Cmd) {
 		}
 		m.confirm, m.mode = s, modeConfirm
 		return m, nil
+	case "hide":
+		s, ok := m.current()
+		if !ok {
+			return m, nil
+		}
+		if s.Status != session.StatusDone && s.Status != session.StatusInactive {
+			m.setFlash("this session is still running; stop it with x first", true)
+			return m, nil
+		}
+		if err := m.hidden.Add(s.ID); err != nil {
+			m.setFlash("could not hide: "+err.Error(), true)
+			return m, nil
+		}
+		m.rebuild()
+		m.setFlash("hidden "+s.Title()+" (:unhide shows hidden sessions again)", false)
 	case "filter":
 		m.mode = modeFilter
 		return m, nil
@@ -497,6 +521,15 @@ func (m Model) runCommand(line string) (tea.Model, tea.Cmd) {
 		return m.handleAction("columns")
 	case "new":
 		return m.handleAction("new")
+	case "unhide":
+		n := m.hidden.Len()
+		if err := m.hidden.Clear(); err != nil {
+			m.setFlash("could not unhide: "+err.Error(), true)
+			return m, nil
+		}
+		m.rebuild()
+		m.setFlash(fmt.Sprintf("%d hidden session(s) shown again", n), false)
+		return m, m.loadPreview()
 	case "help":
 		m.mode = modeHelp
 		return m, nil

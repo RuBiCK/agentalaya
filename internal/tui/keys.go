@@ -25,6 +25,7 @@ func defaultBindings() []binding {
 		{"open_tab", []string{"o"}, "open the session in a new tab"},
 		{"new", []string{"n"}, "new session (with or without worktree)"},
 		{"stop", []string{"x", "ctrl+k"}, "stop (close) a running session"},
+		{"hide", []string{"d"}, "hide a finished or past session from the list (:unhide restores)"},
 		{"filter", []string{"/"}, "filter (p:project b:branch s:status)"},
 		{"back", []string{"esc", "h"}, "clear filter / go back"},
 		{"sort", []string{"s"}, "sort by next column"},
@@ -37,7 +38,7 @@ func defaultBindings() []binding {
 		{"preview_down", []string{"J"}, "scroll preview down"},
 		{"yank", []string{"y"}, "copy the session id"},
 		{"refresh", []string{"r", "ctrl+r"}, "refresh now"},
-		{"command", []string{":"}, "command (:sessions :projects :sort :cols :q)"},
+		{"command", []string{":"}, "command (:sessions :projects :sort :cols :unhide :q)"},
 		{"help", []string{"?"}, "this help"},
 		{"quit", []string{"q"}, "quit"},
 	}
