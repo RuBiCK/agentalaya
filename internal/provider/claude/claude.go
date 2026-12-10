@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/RuBiCK/agentalaya/internal/session"
@@ -216,15 +217,30 @@ func (p *Provider) NewArgv(o session.NewOpts) []string {
 	return argv
 }
 
-// CanStop implements session.Provider. Only background sessions can be stopped.
+// CanStop implements session.Provider. Background sessions are stopped with
+// claude stop; running interactive ones, which have a live process, are asked
+// to exit with SIGTERM.
 func (p *Provider) CanStop(s session.Session) bool {
-	return s.Kind == session.KindBackground && s.ShortID != "" && s.Status != session.StatusDone
+	switch s.Kind {
+	case session.KindBackground:
+		return s.ShortID != "" && s.Status != session.StatusDone
+	case session.KindInteractive:
+		return s.PID > 1
+	}
+	return false
 }
 
 // Stop implements session.Provider.
 func (p *Provider) Stop(ctx context.Context, s session.Session) error {
 	if !p.CanStop(s) {
-		return errors.New("only running background sessions can be stopped")
+		return errors.New("only running sessions can be stopped")
+	}
+	if s.Kind == session.KindInteractive {
+		proc, err := os.FindProcess(s.PID)
+		if err != nil {
+			return err
+		}
+		return proc.Signal(syscall.SIGTERM)
 	}
 	_, err := p.run(ctx, "stop", s.ShortID)
 	return err
